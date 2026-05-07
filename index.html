@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Avaliação — PetroFusão</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --red: #C0392B;
+      --red-light: #E74C3C;
+      --red-ultra-light: #fdf2f2;
+      --dark: #1a1a1a;
+      --mid: #6e6e73;
+      --border: #e0e0e5;
+      --white: #ffffff;
+      --radius-sm: 12px;
+      --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #fff 0%, #f9f0f0 50%, #fff5f5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 28px;
+      box-shadow: 0 2px 40px rgba(192,57,43,0.08), 0 1px 8px rgba(0,0,0,0.04);
+      padding: 52px 48px 48px;
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), #e74c3c, #c0392b);
+      border-radius: 28px 28px 0 0;
+    }
+
+    /* LOGO */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+      animation: fadeDown 0.6s cubic-bezier(0.4,0,0.2,1) both;
+    }
+
+    .logo-wrap img {
+      width: 170px;
+      height: auto;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .logo-wrap img:hover {
+      transform: scale(1.04);
+    }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.7s cubic-bezier(0.4,0,0.2,1) 0.05s both;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--dark);
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--mid);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* FORM */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) both;
+    }
+
+    .field:nth-child(1) { animation-delay: 0.10s; }
+    .field:nth-child(2) { animation-delay: 0.18s; }
+    .field:nth-child(3) { animation-delay: 0.26s; }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mid);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--dark);
+      background: var(--white);
+      outline: none;
+      transition: var(--transition);
+      -webkit-appearance: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #c0c0c8;
+      font-weight: 300;
+    }
+
+    input:hover, textarea:hover {
+      border-color: #c8c8d0;
+      background: #fafafa;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--red);
+      background: var(--red-ultra-light);
+      box-shadow: 0 0 0 4px rgba(192, 57, 43, 0.08);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      resize: none;
+      height: 140px;
+      line-height: 1.6;
+    }
+
+    /* ERROR */
+    .error-msg {
+      display: none;
+      background: #fff2f2;
+      border: 1.5px solid #f5c6c6;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--red);
+      text-align: center;
+    }
+
+    .error-msg.show { display: block; }
+
+    /* DIVIDER */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.30s both;
+    }
+
+    .divider span {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider p {
+      font-size: 11px;
+      color: #b0b0ba;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    /* BUTTON */
+    .btn-wrap {
+      animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.34s both;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--red);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--red-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(192, 57, 43, 0.30);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .btn.loading .spinner { display: block; }
+    .btn.loading .btn-text { opacity: 0.7; }
+
+    /* SUCCESS OVERLAY */
+    .success-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--white);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.4,0,0.2,1);
+      z-index: 10;
+    }
+
+    .success-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .check-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
+      box-shadow: 0 8px 32px rgba(192,57,43,0.28);
+    }
+
+    .success-overlay.show .check-circle {
+      transform: scale(1);
+    }
+
+    .check-icon {
+      width: 36px;
+      height: 36px;
+      stroke: white;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .check-path {
+      stroke-dasharray: 50;
+      stroke-dashoffset: 50;
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1) 0.5s;
+    }
+
+    .success-overlay.show .check-path {
+      stroke-dashoffset: 0;
+    }
+
+    .success-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--dark);
+      letter-spacing: -0.4px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s cubic-bezier(0.4,0,0.2,1) 0.55s;
+    }
+
+    .success-overlay.show .success-title { opacity: 1; transform: translateY(0); }
+
+    .success-sub {
+      font-size: 14px;
+      color: var(--mid);
+      text-align: center;
+      max-width: 260px;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s cubic-bezier(0.4,0,0.2,1) 0.65s;
+    }
+
+    .success-overlay.show .success-sub { opacity: 1; transform: translateY(0); }
+
+    .btn-novo {
+      margin-top: 8px;
+      padding: 12px 32px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mid);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s cubic-bezier(0.4,0,0.2,1) 0.75s,
+                  transform 0.5s cubic-bezier(0.4,0,0.2,1) 0.75s,
+                  background 0.25s, border-color 0.25s, color 0.25s;
+    }
+
+    .success-overlay.show .btn-novo { opacity: 1; transform: translateY(0); }
+
+    .btn-novo:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-ultra-light);
+    }
+
+    /* FOOTER */
+    .card-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #c0c0c8;
+      animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.4s both;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 40px 28px 36px; border-radius: 22px; }
+      .logo-wrap img { width: 140px; }
+      .header h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="check-circle">
+      <svg class="check-icon" viewBox="0 0 24 24">
+        <polyline class="check-path" points="4,13 9,18 20,7"/>
+      </svg>
+    </div>
+    <div class="success-title">Avaliação enviada!</div>
+    <div class="success-sub">Obrigado pelo seu feedback. A PetroFusão agradece sua contribuição.</div>
+    <button class="btn-novo" onclick="resetForm()">Nova avaliação</button>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <img src="1000596938.png" alt="PetroFusão Logo" />
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Avaliação & Sugestões</h1>
+    <p>Sua opinião é muito importante para nós.</p>
+  </div>
+
+  <!-- Erro -->
+  <div class="error-msg" id="errorMsg">
+    ❌ Não foi possível enviar. Verifique sua conexão e tente novamente.
+  </div>
+
+  <!-- Form -->
+  <form class="form" id="avalForm" onsubmit="handleSubmit(event)">
+    <div class="field">
+      <label for="nome">Seu nome</label>
+      <input id="nome" name="nome" type="text" placeholder="Ex: João Silva" required autocomplete="name"/>
+    </div>
+
+    <div class="field">
+      <label for="empresa">Empresa</label>
+      <input id="empresa" name="empresa" type="text" placeholder="Ex: Baker Hughes, SLB..." required autocomplete="organization"/>
+    </div>
+
+    <div class="field">
+      <label for="avaliacao">Avaliação / Sugestão</label>
+      <textarea id="avaliacao" name="avaliacao" placeholder="Descreva sua experiência ou sugestão para a PetroFusão..." required></textarea>
+    </div>
+
+    <div class="divider">
+      <span></span>
+      <p>ENVIO SEGURO</p>
+      <span></span>
+    </div>
+
+    <div class="btn-wrap">
+      <button type="submit" class="btn" id="submitBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Enviar avaliação</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="card-footer">
+    PetroFusão © 2025 · Todos os direitos reservados
+  </div>
+</div>
+
+<script>
+  // Inicializa o EmailJS com sua Public Key
+  emailjs.init('VehftX2dmsblwuKgz');
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    const nome      = document.getElementById('nome').value.trim();
+    const empresa   = document.getElementById('empresa').value.trim();
+    const avaliacao = document.getElementById('avaliacao').value.trim();
+    const btn       = document.getElementById('submitBtn');
+    const errorMsg  = document.getElementById('errorMsg');
+
+    if (!nome || !empresa || !avaliacao) return;
+
+    // Estado de loading
+    btn.disabled = true;
+    btn.classList.add('loading');
+    errorMsg.classList.remove('show');
+
+    try {
+      await emailjs.send(
+        'service_42ptlgl',    // Service ID
+        'template_mr1ex2o',   // Template ID
+        { nome, empresa, avaliacao }
+      );
+
+      // Sucesso!
+      document.getElementById('successOverlay').classList.add('show');
+
+    } catch (err) {
+      console.error('EmailJS erro:', err);
+      errorMsg.classList.add('show');
+      btn.disabled = false;
+      btn.classList.remove('loading');
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('avalForm').reset();
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').classList.remove('loading');
+    document.getElementById('errorMsg').classList.remove('show');
+    document.getElementById('successOverlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
